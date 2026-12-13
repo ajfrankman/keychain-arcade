@@ -1,0 +1,20 @@
+[
+  { "id": "smb", "title": "Super Mario Bros.", "system": "NES", "rom": "/roms/smb.nes", "cover": "/covers/smb.jpg", "has_save": false },
+  { "id": "smb3", "title": "Super Mario Bros. 3", "system": "NES", "rom": "/roms/smb3.nes", "cover": "/covers/smb3.jpg", "has_save": false },
+  { "id": "dig_dug", "title": "Dig Dug", "system": "NES", "rom": "/roms/dig_dug.nes", "cover": "/covers/dig_dug.jpg", "has_save": false },
+  { "id": "lode_runner", "title": "Lode Runner", "system": "NES", "rom": "/roms/lode_runner.nes", "cover": "/covers/lode_runner.jpg", "has_save": false },
+  { "id": "dr_mario", "title": "Dr. Mario", "system": "NES", "rom": "/roms/dr_mario.nes", "cover": "/covers/dr_mario.jpg", "has_save": false },
+  { "id": "galaga", "title": "Galaga", "system": "NES", "rom": "/roms/galaga.nes", "cover": "/covers/galaga.jpg", "has_save": false },
+  { "id": "pacman", "title": "Pac-Man", "system": "NES", "rom": "/roms/pacman.nes", "cover": "/covers/pacman.jpg", "has_save": false },
+  { "id": "donkey_kong", "title": "Donkey Kong", "system": "NES", "rom": "/roms/donkey_kong.nes", "cover": "/covers/donkey_kong.jpg", "has_save": false },
+  { "id": "bomberman", "title": "Bomberman", "system": "NES", "rom": "/roms/bomberman.nes", "cover": "/covers/bomberman.jpg", "has_save": false },
+  { "id": "excitebike", "title": "Excitebike", "system": "NES", "rom": "/roms/excitebike.nes", "cover": "/covers/excitebike.jpg", "has_save": false },
+  { "id": "contra", "title": "Contra", "system": "NES", "rom": "/roms/contra.nes", "cover": "/covers/contra.jpg", "has_save": false },
+  { "id": "mega_man_2", "title": "Mega Man 2", "system": "NES", "rom": "/roms/mega_man_2.nes", "cover": "/covers/mega_man_2.jpg", "has_save": false },
+  { "id": "1943", "title": "1943: Battle of Midway", "system": "NES", "rom": "/roms/1943.nes", "cover": "/covers/1943.jpg", "has_save": false },
+  { "id": "pokemon_yellow", "title": "Pokemon Yellow", "system": "GB", "rom": "/roms/pokemon_yellow.gb", "cover": "/covers/pokemon_yellow.jpg", "has_save": true },
+  { "id": "tetris", "title": "Tetris", "system": "GB", "rom": "/roms/tetris.gb", "cover": "/covers/tetris.jpg", "has_save": false },
+  { "id": "super_mario_land", "title": "Super Mario Land", "system": "GB", "rom": "/roms/super_mario_land.gb", "cover": "/covers/super_mario_land.jpg", "has_save": false },
+  { "id": "kirbys_dream_land", "title": "Kirby's Dream Land", "system": "GB", "rom": "/roms/kirbys_dream_land.gb", "cover": "/covers/kirbys_dream_land.jpg", "has_save": false },
+  { "id": "marios_picross", "title": "Mario's Picross", "system": "GB", "rom": "/roms/marios_picross.gb", "cover": "/covers/marios_picross.jpg", "has_save": true }
+]

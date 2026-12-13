@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Keychain Arcade</title>
+<style>
+:root{
+  --bg:#0b0f1a;--bg2:#131a2b;--card:#192238;--border:#2b385c;
+  --text:#eef2ff;--muted:#93a3c7;--accent:#5b8cff;--accent2:#ff5c7c;
+  --ok:#34d399;--warn:#fbbf24;--nes:#e11d48;--gb:#10b981;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100dvh;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:8px 12px;transition:transform .08s,background .15s}
+button:active{transform:scale(.96)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.danger{background:#7f1d1d;border-color:#b91c1c;color:#fff}
+button.ok{background:#065f46;border-color:var(--ok);color:#fff}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.hidden{display:none!important}
+
+/* Captive Portal Banner */
+#portal_banner{background:linear-gradient(90deg,#1e293b,#1e3a8a);border-bottom:1px solid #3b82f6;padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#portal_banner strong{color:#93c5fd}
+#portal_banner .portal_actions{display:flex;gap:6px;flex-shrink:0}
+#portal_banner button{padding:5px 10px;font-size:12px}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:rgba(11,15,26,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:.3px}
+.brand_dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.nav_tabs{display:flex;gap:6px}
+.nav_tabs button{padding:7px 13px;font-size:13px;font-weight:600}
+.user_pill{display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.header_right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.temp_pill{display:flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700}
+.temp_dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.temp_ok{border-color:#065f46;color:#6ee7b7}.temp_ok .temp_dot{background:var(--ok)}
+.temp_warm{border-color:#92400e;color:#fde68a}.temp_warm .temp_dot{background:var(--warn)}
+.conn_ok{border-color:#065f46;color:#6ee7b7}.conn_ok .temp_dot{background:var(--ok)}
+.conn_slow{border-color:#92400e;color:#fde68a}.conn_slow .temp_dot{background:var(--warn)}
+.conn_bad{border-color:#991b1b;color:#fecaca;background:#450a0a}.conn_bad .temp_dot{background:#ef4444}
+.temp_hot{border-color:#991b1b;color:#fecaca;background:#450a0a}.temp_hot .temp_dot{background:#ef4444}
+
+main{max-width:1100px;margin:0 auto;padding:14px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter_row{display:flex;gap:6px;flex-wrap:wrap}
+.filter_row button{padding:6px 13px;font-size:12.5px;border-radius:999px;font-weight:600}
+.lb_btn{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.55);color:#fde68a;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+
+/* Unified Game Grid */
+.game_grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
+.game_card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .12s;cursor:pointer}
+.game_card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.cover_wrap{position:relative;aspect-ratio:160/220;background:#0d111d;overflow:hidden}
+.cover_wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.js_poster{width:100%;height:100%;padding:32px 12px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.js_icon{font-size:34px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+.js_desc{font-size:11.5px;color:#cbd5e1;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sys_badge{position:absolute;top:7px;left:7px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:.5px}
+.sys_NES{background:var(--nes);color:#fff}
+.sys_GB{background:var(--gb);color:#042f2e}
+.sys_JS{background:#6366f1;color:#fff}
+.illegal_btn{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.55);color:#fecaca;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.illegal_btn.active{background:#7f1d1d;border-color:#ef4444;color:#fff}
+.tag_badge{position:absolute;top:7px;right:7px;background:rgba(11,15,26,.85);border:1px solid #475569;color:#cbd5e1;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.save_badge{position:absolute;top:7px;right:7px;background:rgba(11,15,26,.85);border:1px solid var(--warn);color:var(--warn);font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.best_ribbon{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(11,15,26,.9);border:1px solid rgba(251,191,36,.5);color:#fde68a;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.card_body{padding:9px 10px;display:flex;flex-direction:column;gap:7px;flex:1;justify-content:space-between}
+.card_title{font-size:13px;font-weight:700;line-height:1.25}
+.card_actions{display:flex;gap:5px;flex-wrap:wrap}
+.card_actions button{flex:1;min-width:42px;padding:5px 6px;font-size:11.5px;font-weight:700;border-radius:7px}
+
+/* Leaderboard Modal */
+.lb_box{max-width:540px;max-height:84dvh;display:flex;flex-direction:column}
+.lb_scroll{overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.lb_champ{background:linear-gradient(135deg,#1e293b,#172554);border:1px solid #3b82f6;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:12.5px}
+.lb_game_card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.lb_game_hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.lb_row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:6px;font-size:12.5px}
+.lb_row:nth-child(odd){background:rgba(255,255,255,.03)}
+.lb_row.lb_me{background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.4)}
+
+/* Fullscreen Overlay Views (Emulator & MP Stage) */
+.stage_overlay{position:fixed;inset:0;z-index:50;background:#070a12;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage_bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.stage_left,.stage_right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stage_title{font-weight:700;font-size:14px;margin-left:4px}
+.stage_bar button{padding:5px 9px;font-size:12px}
+.emu_body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:6px}
+#emu_canvas{background:#000;image-rendering:pixelated;image-rendering:crisp-edges;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+#emu_canvas.stretch_fill{object-fit:fill}
+#emu_msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,10,18,.88);padding:20px;text-align:center;font-size:14px}
+
+/* Touch Controls */
+#touch_controls{flex-shrink:0;background:rgba(15,21,36,.95);border-top:1px solid var(--border);padding:8px max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px;touch-action:none}
+.touch_main_row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.dpad{position:relative;width:clamp(130px,37vw,156px);height:clamp(130px,37vw,156px);border-radius:50%;background:radial-gradient(circle,#243152 0 13%,rgba(36,49,82,.58) 14% 28%,rgba(255,255,255,.04) 29% 100%);border:1px solid var(--border);flex-shrink:0;touch-action:none;overflow:hidden;isolation:isolate}
+.dpad::before{content:"";position:absolute;inset:19%;border:1px solid rgba(147,163,199,.32);border-radius:50%;pointer-events:none}
+.dpad_indicator{position:absolute;z-index:1;width:34%;height:34%;opacity:.18;pointer-events:none;transition:opacity .04s,background .04s}
+.dpad_indicator_up{top:4%;left:33%;border-radius:50% 50% 20% 20%;background:linear-gradient(180deg,#60a5fa,transparent)}
+.dpad_indicator_down{bottom:4%;left:33%;border-radius:20% 20% 50% 50%;background:linear-gradient(0deg,#60a5fa,transparent)}
+.dpad_indicator_left{left:4%;top:33%;border-radius:50% 20% 20% 50%;background:linear-gradient(90deg,#60a5fa,transparent)}
+.dpad_indicator_right{right:4%;top:33%;border-radius:20% 50% 50% 20%;background:linear-gradient(270deg,#60a5fa,transparent)}
+.dpad[data-dir~="up"] .dpad_indicator_up,.dpad[data-dir~="down"] .dpad_indicator_down,.dpad[data-dir~="left"] .dpad_indicator_left,.dpad[data-dir~="right"] .dpad_indicator_right{opacity:.82}
+.dpad_thumb{position:absolute;z-index:2;left:50%;top:50%;width:22%;height:22%;border-radius:50%;background:#93a3c7;border:2px solid #dbeafe;box-shadow:0 4px 12px rgba(96,165,250,.35);transform:translate(-50%,-50%);pointer-events:none;transition:transform .04s linear,background .08s}
+.dpad[data-active="true"] .dpad_thumb{background:#60a5fa}
+.dpad_classic_arm,.dpad_classic_lbl{display:none;position:absolute;pointer-events:none}
+.dpad.classic{background:rgba(255,255,255,.04)}
+.dpad.classic::before{display:none}
+.dpad.classic .dpad_indicator,.dpad.classic .dpad_thumb{display:none}
+.dpad.classic .dpad_classic_arm{display:block;background:#243152;border-radius:8px}
+.dpad.classic .dpad_classic_v{left:34%;top:5%;width:32%;height:90%}
+.dpad.classic .dpad_classic_h{top:34%;left:5%;width:90%;height:32%}
+.dpad.classic .dpad_classic_lbl{display:block;z-index:1;font-size:15px;font-weight:900;color:#cbd5e1;line-height:1}
+.dpad.classic .dpad_classic_u{top:14%;left:50%;transform:translateX(-50%)}
+.dpad.classic .dpad_classic_d{bottom:14%;left:50%;transform:translateX(-50%)}
+.dpad.classic .dpad_classic_l{left:14%;top:50%;transform:translateY(-50%)}
+.dpad.classic .dpad_classic_r{right:14%;top:50%;transform:translateY(-50%)}
+.dpad.classic[data-dir~="up"] .dpad_classic_u,.dpad.classic[data-dir~="down"] .dpad_classic_d,.dpad.classic[data-dir~="left"] .dpad_classic_l,.dpad.classic[data-dir~="right"] .dpad_classic_r{color:#93c5fd;text-shadow:0 0 8px #60a5fa}
+.center_btns{display:flex;justify-content:center;width:100%}
+.sys_row{display:flex;gap:16px}
+.sys_btn{padding:8px 20px;font-size:12px;border-radius:999px;background:#1e293b;letter-spacing:.6px;font-weight:700}
+.ab_cluster{display:grid;grid-template-columns:repeat(2,clamp(56px,16vw,68px));gap:10px;align-items:center;justify-items:center;flex-shrink:0;padding:4px;touch-action:none}
+.round_btn{width:clamp(56px,16vw,68px);height:clamp(56px,16vw,68px);border-radius:50%;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;pointer-events:none}
+.btn_b{background:#b91c1c;border-color:#ef4444;color:#fff}
+.btn_a{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+.btn_ba{grid-column:span 2;width:100%;height:38px;border-radius:999px;background:#7c3aed;border-color:#a78bfa;color:#fff;font-size:13px;font-weight:800;pointer-events:none}
+.round_btn.pressed,.sys_btn.pressed{filter:brightness(1.38);transform:scale(.93)}
+
+@media (orientation:landscape) and (max-height:540px){
+  .emu_body{flex-direction:row}
+  #touch_controls{position:absolute;inset:0;background:transparent;border:none;pointer-events:none;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));justify-content:space-between}
+  .touch_main_row{flex:1;align-items:center}
+  .dpad,.ab_cluster,.center_btns{pointer-events:auto;opacity:.82}
+}
+
+/* MP Stage */
+#mp_stage_body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+.mp_status_bar{font-size:13px;color:var(--warn);font-weight:600}
+
+/* Modal */
+.modal_backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal_box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.modal_box h2{margin:0;font-size:18px}
+.modal_box input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg)}
+.user_chips{display:flex;flex-wrap:wrap;gap:6px}
+.user_chips button{padding:5px 10px;font-size:12px;border-radius:999px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;background:#1e293b;border:1px solid var(--accent);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+
+<div id="portal_banner" class="hidden">
+  <div></div>
+  <div class="portal_actions">
+    <button id="btn_copy_url">Copy URL</button>
+    <button id="btn_dismiss_banner">Got it</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand"><span class="brand_dot"></span> Keychain Arcade</div>
+  <div class="header_right">
+    <button id="btn_leaderboard" class="lb_btn">&#127942; Leaderboard</button>
+    <button id="btn_conn" class="temp_pill conn_ok conn_pill" title="Checking connection..."><span class="temp_dot"></span><span class="conn_lbl">Online</span></button>
+    <button id="btn_temp" class="temp_pill temp_ok" title="ESP32 internal die temperature"><span class="temp_dot"></span><span id="temp_lbl">--&deg;C</span></button>
+    <button id="btn_profile" class="user_pill">Player: <span id="active_user_lbl">...</span></button>
+  </div>
+</header>
+
+<main>
+  <section id="view_library">
+    <div class="toolbar">
+      <div class="filter_row" id="tag_filters">
+        <button class="active" data-tag="ALL">All</button>
+        <button data-tag="NES" data-rom-tag class="hidden">NES</button>
+        <button data-tag="GB" data-rom-tag class="hidden">Game Boy</button>
+        <button data-tag="MP">Multiplayer</button>
+        <button data-tag="1P">1-Player</button>
+        <button data-tag="JS">Web / JS</button>
+        <button id="btn_illegal_filter" class="illegal_btn hidden" type="button" aria-pressed="false" title="Show or hide ROM-based games">Illegal: Off</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">NES/GB Keys: Arrows/WASD, Z/J=B, X/K=A, Enter=Start, Tab=Select</div>
+    </div>
+    <div id="game_grid" class="game_grid"></div>
+  </section>
+</main>
+
+<!-- 1P Emulator Stage -->
+<div id="emu_stage" class="stage_overlay hidden">
+  <div class="stage_bar">
+    <div class="stage_left">
+      <button id="btn_emu_back">&larr; Exit</button>
+      <span id="emu_title" class="stage_title"></span>
+      <button class="temp_pill conn_ok conn_pill" title="Checking connection..."><span class="temp_dot"></span><span class="conn_lbl">Online</span></button>
+    </div>
+    <div class="stage_right">
+      <button id="btn_save_box" class="ok hidden">Save to Box</button>
+      <button id="btn_states" class="primary">States</button>
+      <button id="btn_autofire">Auto-Fire: Off</button>
+      <button id="btn_mute">Audio: On</button>
+      <button id="btn_stretch">Stretch: Off</button>
+      <button id="btn_gb_speed" class="hidden">GB Speed: 1x</button>
+      <button id="btn_dpad_mode">D-pad: Sliding</button>
+      <button id="btn_toggle_touch">Touch Pad</button>
+    </div>
+    <input id="emu_import_sav_input" type="file" accept=".sav,.srm" class="hidden">
+    <input id="emu_import_state_input" type="file" accept=".state,.gz,.json" class="hidden">
+  </div>
+  <div class="emu_body">
+    <canvas id="emu_canvas" width="256" height="240"></canvas>
+    <div id="emu_msg" class="hidden"></div>
+  </div>
+  <div id="touch_controls">
+    <div class="center_btns">
+      <div class="sys_row">
+        <button class="sys_btn" data-btn="select">SELECT</button>
+        <button class="sys_btn" data-btn="start">START</button>
+      </div>
+    </div>
+    <div class="touch_main_row">
+      <div class="dpad" id="touch_dpad">
+        <div class="dpad_indicator dpad_indicator_up"></div>
+        <div class="dpad_indicator dpad_indicator_down"></div>
+        <div class="dpad_indicator dpad_indicator_left"></div>
+        <div class="dpad_indicator dpad_indicator_right"></div>
+        <div class="dpad_thumb" id="dpad_thumb"></div>
+        <div class="dpad_classic_arm dpad_classic_v"></div>
+        <div class="dpad_classic_arm dpad_classic_h"></div>
+        <span class="dpad_classic_lbl dpad_classic_u">&uarr;</span>
+        <span class="dpad_classic_lbl dpad_classic_d">&darr;</span>
+        <span class="dpad_classic_lbl dpad_classic_l">&larr;</span>
+        <span class="dpad_classic_lbl dpad_classic_r">&rarr;</span>
+      </div>
+      <div class="ab_cluster" id="touch_ab_pad">
+        <button class="round_btn btn_b" id="tbtn_b">B</button>
+        <button class="round_btn btn_a" id="tbtn_a">A</button>
+        <button class="round_btn btn_ba" id="tbtn_ba">B + A</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2P Multiplayer Stage -->
+<div id="mp_stage" class="stage_overlay hidden">
+  <div class="stage_bar">
+    <div class="stage_left">
+      <button id="btn_mp_back">&larr; Leave</button>
+      <span id="mp_title" class="stage_title"></span>
+    </div>
+    <div class="stage_right">
+      <span id="mp_status" class="mp_status_bar">Connecting...</span>
+      <button class="temp_pill conn_ok conn_pill" title="Checking connection..."><span class="temp_dot"></span><span class="conn_lbl">Online</span></button>
+    </div>
+  </div>
+  <div id="mp_stage_body"></div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profile_modal" class="modal_backdrop hidden">
+  <div class="modal_box">
+    <h2>Select Player Profile</h2>
+    <div style="font-size:13px;color:var(--muted)">Used for on-device game saves and multiplayer names (letters, numbers, _ or -, max 16 chars).</div>
+    <div id="profile_cap_info" style="font-size:12px;color:var(--muted)"></div>
+    <div id="existing_users" class="user_chips"></div>
+    <input id="input_username" type="text" maxlength="16" placeholder="Enter name or initials (e.g. AJ)">
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button id="btn_cancel_profile">Cancel</button>
+      <button id="btn_guest_profile">Play as Guest</button>
+      <button id="btn_save_profile" class="primary">Use Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save States Modal -->
+<div id="states_modal" class="modal_backdrop hidden">
+  <div class="modal_box lb_box" style="max-width:560px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2>Save States &amp; Files</h2>
+      <button id="btn_close_states" style="padding:5px 10px;font-size:12px">Close</button>
+    </div>
+    <div id="states_storage_info" style="font-size:12px;color:var(--muted)"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="btn_dl_cur_state" style="font-size:12px;padding:6px 10px">Download .state</button>
+      <button id="btn_ul_cur_state" style="font-size:12px;padding:6px 10px">Load .state from Device</button>
+      <button id="btn_dl_cur_sav" class="hidden" style="font-size:12px;padding:6px 10px">Download .sav</button>
+      <button id="btn_ul_cur_sav" class="hidden" style="font-size:12px;padding:6px 10px">Load .sav from Device</button>
+    </div>
+    <div id="states_slots_grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;overflow-y:auto;padding-right:2px"></div>
+  </div>
+</div>
+
+<!-- Leaderboard Modal -->
+<div id="leaderboard_modal" class="modal_backdrop hidden">
+  <div class="modal_box lb_box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2>&#127942; Player Leaderboard</h2>
+      <button id="btn_close_lb" style="padding:5px 10px;font-size:12px">Close</button>
+    </div>
+    <div id="lb_filter_row" class="user_chips"></div>
+    <div id="lb_content" class="lb_scroll"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
